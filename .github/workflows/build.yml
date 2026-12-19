@@ -2,7 +2,11 @@ name: Sestavit APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,3 +30,15 @@ jobs:
         with:
           name: Galerie
           path: app/build/outputs/apk/release/*.apk
+
+      # Hotové Galerie.apk uloží i do větve "apk", kde ho jde rovnou stáhnout.
+      - name: Uložit APK do větve apk
+        run: |
+          mkdir /tmp/out && cp app/build/outputs/apk/release/Galerie.apk /tmp/out/
+          cd /tmp/out
+          git init -q -b apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add Galerie.apk
+          git commit -qm "Galerie.apk z ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk
